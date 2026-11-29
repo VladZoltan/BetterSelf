@@ -1,0 +1,44 @@
+BETTER SELF – ONLINE-KONTEN EINRICHTEN
+======================================
+
+Dateien:
+  index.html          Die App
+  config.js           Hier trägst du deine Supabase-Zugangsdaten ein
+  supabase-setup.sql  Legt die Datenbank-Tabelle an
+
+1. Supabase-Projekt anlegen (kostenlos)
+   - supabase.com → anmelden → "New project"
+   - Tipp: Ein eigenes Projekt nur für Better Self, getrennt von Learnspot.
+
+2. Tabelle anlegen
+   - Im Projekt links "SQL Editor" → "New query"
+   - Inhalt von supabase-setup.sql einfügen → "Run"
+
+3. Zugangsdaten eintragen
+   - "Project Settings" → "API" (bzw. "Data API")
+   - "Project URL" und "anon public" Key kopieren
+   - In config.js die beiden Platzhalter ersetzen und speichern
+   - Der anon-Key darf öffentlich sein. Die Daten schützt die Tabelle
+     (jeder sieht nur seine eigenen). Den "service_role"-Key NIE eintragen.
+
+4. Adresse deiner Website in Supabase eintragen
+   - "Authentication" → "URL Configuration"
+   - Site URL: deine GitHub-Pages-Adresse, z. B. https://vladsoltan.github.io/better-self/
+   - Bei "Redirect URLs" dieselbe Adresse hinzufügen
+   (Wichtig für Bestätigungs- und Passwort-vergessen-Links.)
+
+5. Optional: E-Mail-Bestätigung
+   - "Authentication" → "Sign In / Providers" → "Email" → "Confirm email"
+   - An: Neue Nutzer müssen ihre E-Mail erst bestätigen (sicherer).
+   - Aus: Man ist nach der Registrierung sofort drin.
+
+6. Auf GitHub hochladen
+   - Alle drei Dateien (index.html, config.js, supabase-setup.sql)
+     ins Repository hochladen und die alten überschreiben.
+   - Nach 1–2 Minuten ist die neue Version online.
+
+Hinweise
+  - Ohne ausgefüllte config.js funktioniert die App wie bisher nur lokal.
+  - KI-Coach, Sprachausgabe, Diktieren und Freunde funktionieren nur in claude.ai.
+  - Bestehende lokale Daten im Browser werden beim ersten Anmelden mit dem
+    gleichen Browser in das Online-Konto übernommen.
