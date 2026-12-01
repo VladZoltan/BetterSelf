@@ -1,44 +1,70 @@
-BETTER SELF – ONLINE-KONTEN EINRICHTEN
-======================================
+BETTER SELF V2.5 – ANLEITUNG
+============================
 
-Dateien:
-  index.html          Die App
-  config.js           Hier trägst du deine Supabase-Zugangsdaten ein
-  supabase-setup.sql  Legt die Datenbank-Tabelle an
+Was in dieser ZIP steckt
+- index.html ................................ die neue App (kommt auf GitHub)
+- config-beispiel.js ........................ Vorlage für deine config.js (nur zum Abschreiben)
+- supabase/supabase-v25.sql ................. neue Tabellen und Regeln (einmal in Supabase ausführen)
+- supabase/functions/coach/index.ts ......... KI-Coach für die GitHub-Version (optional)
+- supabase/functions/stripe-webhook/index.ts  Vorlage für echte Zahlungen (später)
 
-1. Supabase-Projekt anlegen (kostenlos)
-   - supabase.com → anmelden → "New project"
-   - Tipp: Ein eigenes Projekt nur für Better Self, getrennt von Learnspot.
+Den Ordner "supabase" NICHT auf GitHub hochladen. Er enthält keine Geheimnisse, gehört aber nicht auf die Website.
 
-2. Tabelle anlegen
-   - Im Projekt links "SQL Editor" → "New query"
-   - Inhalt von supabase-setup.sql einfügen → "Run"
 
-3. Zugangsdaten eintragen
-   - "Project Settings" → "API" (bzw. "Data API")
-   - "Project URL" und "anon public" Key kopieren
-   - In config.js die beiden Platzhalter ersetzen und speichern
-   - Der anon-Key darf öffentlich sein. Die Daten schützt die Tabelle
-     (jeder sieht nur seine eigenen). Den "service_role"-Key NIE eintragen.
+TEIL A – PFLICHT (ca. 5 Minuten)
+--------------------------------
+1. Supabase öffnen: supabase.com → dein Projekt → links "SQL Editor" → "New query".
+2. Den kompletten Inhalt von supabase/supabase-v25.sql einfügen → "Run". Es muss "Success" erscheinen.
+   Deine bestehenden Daten (Konten, Freunde, Nachrichten) bleiben unverändert.
+3. Dich selbst als Admin eintragen: neue Query, diese Zeile einfügen, DEINE E-Mail einsetzen, "Run":
+   insert into public.bs_admins (user_id) select id from auth.users where email = 'DEINE-EMAIL@beispiel.de' on conflict do nothing;
+4. GitHub: In deinem Repository die alte index.html durch die neue index.html ersetzen
+   ("Add file" → "Upload files" → index.html hineinziehen → "Commit changes").
+   config.js NICHT löschen. Die App funktioniert mit deiner bisherigen config.js weiter.
+5. 1 bis 2 Minuten warten, Seite neu laden (am Handy notfalls Browser-Cache leeren).
+6. Testen: Einstellungen → "Entwicklermodus" einschalten → Stufen Kostenlos, Plus, Premium, Universe
+   durchschalten. Unter "Statistik" siehst du die Zahlen (nur du als Admin).
 
-4. Adresse deiner Website in Supabase eintragen
-   - "Authentication" → "URL Configuration"
-   - Site URL: deine GitHub-Pages-Adresse, z. B. https://vladsoltan.github.io/better-self/
-   - Bei "Redirect URLs" dieselbe Adresse hinzufügen
-   (Wichtig für Bestätigungs- und Passwort-vergessen-Links.)
 
-5. Optional: E-Mail-Bestätigung
-   - "Authentication" → "Sign In / Providers" → "Email" → "Confirm email"
-   - An: Neue Nutzer müssen ihre E-Mail erst bestätigen (sicherer).
-   - Aus: Man ist nach der Registrierung sofort drin.
+TEIL B – KI-COACH AUF GITHUB (optional, kostet Geld pro Nutzung)
+-----------------------------------------------------------------
+Bisher funktioniert der KI-Coach nur in claude.ai. Damit er auch auf GitHub läuft:
+1. Bei console.anthropic.com einen API-Schlüssel erstellen und ein Ausgabenlimit setzen.
+2. Supabase → "Edge Functions" → "Deploy a new function" → Name: coach
+   → Inhalt von supabase/functions/coach/index.ts einfügen → "Deploy".
+3. Supabase → Edge Functions → "Secrets" → neuen Secret anlegen:
+   Name: ANTHROPIC_API_KEY   Wert: dein API-Schlüssel
+   (optional AI_MODEL, wenn du ein anderes Modell willst)
+4. In deiner config.js die Zeile  ai: true  ergänzen (siehe config-beispiel.js) und hochladen.
+Das Wochenlimit (Kostenlos 3, Plus 30 Nachrichten) prüft dann auch der Server, nicht nur die App.
+Den API-Schlüssel NIE in config.js oder index.html schreiben.
 
-6. Auf GitHub hochladen
-   - Alle drei Dateien (index.html, config.js, supabase-setup.sql)
-     ins Repository hochladen und die alten überschreiben.
-   - Nach 1–2 Minuten ist die neue Version online.
 
-Hinweise
-  - Ohne ausgefüllte config.js funktioniert die App wie bisher nur lokal.
-  - KI-Coach, Sprachausgabe, Diktieren und Freunde funktionieren nur in claude.ai.
-  - Bestehende lokale Daten im Browser werden beim ersten Anmelden mit dem
-    gleichen Browser in das Online-Konto übernommen.
+TEIL C – ECHTE ZAHLUNGEN MIT STRIPE (später)
+--------------------------------------------
+Die Stelle im Code ist markiert mit:  STRIPE: HIER ANBINDEN  (Funktion payStart).
+1. Stripe-Konto anlegen, 3 Produkte (Plus, Premium, Universe) mit je einem Monats- und Jahrespreis
+   (2,99/24,99 €, 5,99/49,99 €, 9,99/79,99 €). Die 7-Tage-Testphase läuft schon in der App, dafür in Stripe nichts einstellen.
+2. Für jeden Preis einen "Payment Link" erstellen. Die 6 Links in config.js unter stripe eintragen.
+   Im Kundenportal (Billing → Customer portal) Kündigen erlauben und den Portal-Link als "portal" eintragen.
+3. Edge Function "stripe-webhook" mit dem Inhalt von supabase/functions/stripe-webhook/index.ts anlegen,
+   dabei "Enforce JWT verification" AUSSCHALTEN (Stripe schickt keinen Supabase-Login mit).
+4. Secrets anlegen: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET und die 6 Preis-IDs
+   PRICE_PLUS_M, PRICE_PLUS_Y, PRICE_PREMIUM_M, PRICE_PREMIUM_Y, PRICE_UNIVERSE_M, PRICE_UNIVERSE_Y.
+5. In Stripe unter "Webhooks" die Adresse der Function eintragen
+   (https://wxgkfdoxgrkxczlqpjdr.supabase.co/functions/v1/stripe-webhook) mit den Ereignissen
+   checkout.session.completed, customer.subscription.updated, customer.subscription.deleted.
+6. Erst im Testmodus von Stripe ausprobieren, dann live schalten.
+
+
+TEIL D – RECHTLICHES VOR ECHTEN ZAHLUNGEN (kein Rechtsrat)
+----------------------------------------------------------
+- Impressum (Pflicht nach § 5 DDG, mit ladungsfähiger Anschrift).
+- Datenschutzerklärung (DSGVO): Supabase als Auftragsverarbeiter (AV-Vertrag abschließen),
+  Stripe, bei KI-Coach Anthropic, die neue Statistik (ohne Namen, ohne externe Dienste).
+- AGB mit Widerrufsbelehrung für digitale Inhalte und Abos.
+- Bestell-Button mit klarer Beschriftung (z. B. "zahlungspflichtig abonnieren") – Stripe erledigt das.
+- Kündigungsbutton nach § 312k BGB: dafür den Portal-Link in config.js eintragen.
+- Minderjährige: Abos nur mit Zustimmung der Eltern.
+- Umsatzsteuer: bei Verkäufen in die EU gilt das OSS-Verfahren (Stripe Tax kann helfen).
+Am besten lässt du die Texte von einem Generator (z. B. e-recht24) oder einer Anwältin prüfen.
